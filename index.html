@@ -255,7 +255,7 @@ table.entries select { padding: 4px 5px; }
         </div>
       </div>
       <div class="form-grid">
-        <div class="field"><label>PRNG Seed</label><input type="number" id="simSeed" value="1337"></div>
+        <div class="field"><label>PRNG Seed (64-bit, decimal or 0x hex)</label><input type="text" id="simSeed" value="1337" inputmode="numeric"></div>
         <div class="field"><label>Player Level</label><input type="number" id="simLevel" value="15" min="1"></div>
         <div class="field"><label>Active Tags (comma-separated)</label><input type="text" id="simTags" placeholder="e.g. cursed_run, boss"></div>
         <div class="check-row"><input type="checkbox" id="simTrackPity" checked><label for="simTrackPity" style="cursor:pointer;">Track Pity State</label></div>
@@ -266,7 +266,7 @@ table.entries select { padding: 4px 5px; }
       <div class="kpi"><div class="label">Iterations</div><div class="val" id="kpiIter">—</div></div>
       <div class="kpi"><div class="label">Total Drops</div><div class="val" id="kpiDrops">—</div></div>
       <div class="kpi"><div class="label">Pity Triggers</div><div class="val" id="kpiPity">—</div></div>
-      <div class="kpi"><div class="label">Target P50 / P90 / P99</div><div class="val" id="kpiPct">—</div></div>
+      <div class="kpi" title="1 iteration = 1 table open of defaultRollCount draws"><div class="label">Table Opens-to-Target (P50 / P90 / P99)</div><div class="val" id="kpiPct">—</div></div>
       <div class="kpi"><div class="label">Sim Time</div><div class="val" id="kpiTime">—</div></div>
     </div>
 
@@ -291,8 +291,8 @@ table.entries select { padding: 4px 5px; }
 
     <div class="card" style="margin-top:14px;">
       <div class="card-head">
-        <h2>(c) Rolls-to-Target Pity Curve (P50 / P90 / P99)</h2>
-        <span class="muted" id="pityCurveSub">Cumulative probability of hitting target rarity by roll N</span>
+        <h2>(c) Table Opens-to-Target Pity Curve (P50 / P90 / P99)</h2>
+        <span class="muted" id="pityCurveSub" title="1 iteration = 1 table open of defaultRollCount draws">Cumulative probability of hitting target rarity by table open N • 1 iteration = 1 table open of defaultRollCount draws</span>
       </div>
       <div class="chart-box" style="height:260px;"><canvas id="chartPity"></canvas></div>
     </div>
@@ -352,33 +352,78 @@ table.entries select { padding: 4px 5px; }
   };
   const rarityIdx = r => Math.max(0, RARITIES.indexOf(r));
 
-  class FastRng {
+  // Exact 64-bit BigInt port of the C# LootRng (SplitMix64 seeding + Xoshiro256**).
+  // Produces bit-identical NextUInt64 / NextDouble / NextRangeInclusive sequences to Unity.
+  class LootRng {
     constructor(seed) {
-      let s = (Number(seed) >>> 0) || 1337;
+      const M = LootRng.MASK;
+      let state = LootRng.parseSeed(seed);
+      this.seed = state;
       const sm = () => {
-        s = (s + 0x9e3779b9) >>> 0;
-        let z = s;
-        z = Math.imul(z ^ (z >>> 16), 0x85ebca6b) >>> 0;
-        z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35) >>> 0;
-        return (z ^ (z >>> 16)) >>> 0;
+        state = (state + 0x9E3779B97F4A7C15n) & M;
+        let z = state;
+        z = ((z ^ (z >> 30n)) * 0xBF58476D1CE4E5B9n) & M;
+        z = ((z ^ (z >> 27n)) * 0x94D049BB133111EBn) & M;
+        return (z ^ (z >> 31n)) & M;
       };
       this.s0 = sm(); this.s1 = sm(); this.s2 = sm(); this.s3 = sm();
-      if ((this.s0 | this.s1 | this.s2 | this.s3) === 0) this.s0 = 1;
+      if ((this.s0 | this.s1 | this.s2 | this.s3) === 0n) {
+        this.s0 = 0x9E3779B97F4A7C15n;
+        this.s1 = 0xBF58476D1CE4E5B9n;
+        this.s2 = 0x94D049BB133111EBn;
+        this.s3 = 0xD6E8FEB86659FD93n;
+      }
     }
-    nextU32() {
-      const rotl = (x, k) => ((x << k) | (x >>> (32 - k))) >>> 0;
-      const res = Math.imul(rotl(Math.imul(this.s1, 5) >>> 0, 7), 9) >>> 0;
-      const t = (this.s1 << 9) >>> 0;
-      this.s2 ^= this.s0; this.s3 ^= this.s1; this.s1 ^= this.s2; this.s0 ^= this.s3;
-      this.s2 ^= t; this.s3 = rotl(this.s3, 11);
-      return res;
+    static parseSeed(seed) {
+      const M = 0xFFFFFFFFFFFFFFFFn;
+      try {
+        if (typeof seed === 'bigint') return seed & M;
+        const s = String(seed ?? '').trim();
+        if (!s) return 1337n;
+        if (/^0x[0-9a-f]+$/i.test(s)) return BigInt(s) & M;
+        if (/^-?\d+$/.test(s)) return BigInt(s) & M; // negative -> two's complement ulong
+        const n = Number(s);
+        return Number.isFinite(n) ? BigInt(Math.trunc(n)) & M : 1337n;
+      } catch { return 1337n; }
     }
-    nextDouble() { return this.nextU32() / 4294967296; }
+    static rotl(x, k) {
+      const kb = BigInt(k);
+      return ((x << kb) | (x >> (64n - kb))) & LootRng.MASK;
+    }
+    nextUInt64() {
+      const M = LootRng.MASK;
+      const result = (LootRng.rotl((this.s1 * 5n) & M, 7) * 9n) & M;
+      const t = (this.s1 << 17n) & M;
+      this.s2 ^= this.s0;
+      this.s3 ^= this.s1;
+      this.s1 ^= this.s2;
+      this.s0 ^= this.s3;
+      this.s2 ^= t;
+      this.s3 = LootRng.rotl(this.s3, 45);
+      return result;
+    }
+    nextDouble() {
+      return Number(this.nextUInt64() >> 11n) * (1 / 9007199254740992);
+    }
+    nextInt(minInclusive, maxExclusive) {
+      if (minInclusive === maxExclusive) return minInclusive;
+      const range = BigInt(maxExclusive - minInclusive);
+      const threshold = ((0n - range) & LootRng.MASK) % range;
+      let r;
+      do { r = this.nextUInt64(); } while (r < threshold);
+      return minInclusive + Number(r % range);
+    }
     nextRangeInclusive(min, max) {
       if (max <= min) return min;
-      return min + Math.floor(this.nextDouble() * (max - min + 1));
+      const range = BigInt(max - min) + 1n;
+      if (range === 0n || range > LootRng.MASK) return Number(BigInt.asIntN(64, this.nextUInt64()));
+      const threshold = ((0n - range) & LootRng.MASK) % range;
+      let r;
+      do { r = this.nextUInt64(); } while (r < threshold);
+      return min + Number(r % range);
     }
   }
+  LootRng.MASK = 0xFFFFFFFFFFFFFFFFn;
 
   function makePresets() {
     return [
@@ -673,7 +718,7 @@ table.entries select { padding: 4px 5px; }
 
   function simulate(table, subLookup, ctx, iterations, seed, trackPity) {
     const t0 = performance.now();
-    const rng = new FastRng(seed);
+    const rng = new LootRng(seed);
     const pityCounters = trackPity ? {} : null;
     const itemMap = new Map();
     const rarityCounts = [0, 0, 0, 0, 0, 0];
@@ -914,7 +959,7 @@ table.entries select { padding: 4px 5px; }
 
   function runSimulation() {
     const iter = IS_LITE ? Math.min(10000, state.simIterations) : state.simIterations;
-    const seed = Number($('#simSeed').value) || 1337;
+    const seed = LootRng.parseSeed($('#simSeed').value);
     const trackPity = $('#simTrackPity').checked;
     const report = simulate(state.rootTable, state.subTables, getSimContext(), iter, seed, trackPity);
     state.lastReport = report;
@@ -1016,12 +1061,12 @@ table.entries select { padding: 4px 5px; }
     const { ctx, w, h } = setupCanvas($('#chartPity'));
     const samples = report.rollsToTarget;
     $('#pityCurveSub').textContent = samples.length
-      ? ('Target: ' + report.targetRarity + '+ • Hits: ' + samples.length.toLocaleString() + ' • Avg: ' + report.avgToTarget.toFixed(1) + ' rolls • P50: ' + report.p50 + ' | P90: ' + report.p90 + ' | P99: ' + report.p99)
+      ? ('Target: ' + report.targetRarity + '+ • Hits: ' + samples.length.toLocaleString() + ' • Avg: ' + report.avgToTarget.toFixed(1) + ' opens • P50: ' + report.p50 + ' | P90: ' + report.p90 + ' | P99: ' + report.p99)
       : ('No ' + report.targetRarity + '+ hits in this simulation.');
 
     if (!samples.length) {
       ctx.fillStyle = '#8b9bb4'; ctx.font = '13px sans-serif';
-      ctx.fillText('Enable pity or add a Legendary/Mythic item to visualize the Rolls-to-Target curve.', 18, 42);
+      ctx.fillText('Enable pity or add a Legendary/Mythic item to visualize the Table Opens-to-Target curve.', 18, 42);
       return;
     }
 
@@ -1074,7 +1119,7 @@ table.entries select { padding: 4px 5px; }
     ctx.fillStyle = '#8b9bb4'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'center';
     for (let t = 0; t <= 4; t++) {
       const rv = Math.round((t / 4) * maxRoll);
-      ctx.fillText('Roll ' + rv, padL + (t / 4) * cw, h - 10);
+      ctx.fillText('Open ' + rv, padL + (t / 4) * cw, h - 10);
     }
   }
 
@@ -1086,8 +1131,8 @@ table.entries select { padding: 4px 5px; }
   }
 
   function doLiveRoll(batches) {
-    const seed = (Number($('#simSeed').value) || 1337) + state.liveRollCounter++ * 7919;
-    const rng = new FastRng(seed);
+    const seed = (LootRng.parseSeed($('#simSeed').value) + BigInt(state.liveRollCounter++) * 7919n) & LootRng.MASK;
+    const rng = new LootRng(seed);
     const ctx = getSimContext();
     const grid = $('#dropsGrid');
     grid.innerHTML = '';
@@ -1304,7 +1349,18 @@ table.entries select { padding: 4px 5px; }
     }
   });
 
-  window.LootTableStudio = { state, loadPreset, runSimulation, doLiveRoll, buildExportText };
+  window.LootTableStudio = { state, loadPreset, runSimulation, doLiveRoll, buildExportText, LootRng, rollTable,
+      firstDrops(presetIdx, seed, count) {
+        const p = structuredClone(PRESETS[presetIdx]);
+        const rng = new LootRng(seed); const pity = {}; const out = [];
+        const ctx = { playerLevel: 15, activeTags: [], noDuplicates: p.root.noDuplicates, rollCount: p.root.defaultRolls };
+        while (out.length < count) {
+          const d = rollTable(p.root, rng, ctx, p.subTables || {}, pity, new Set(), 0, []);
+          if (!d.length) break;
+          out.push(...d);
+        }
+        return out.slice(0, count).map(d => ({ itemId: d.itemId, quantity: d.quantity, wasPityTriggered: d.wasPityTriggered }));
+      } };
 
   loadPreset(0);
   document.body.dataset.ready = '1';

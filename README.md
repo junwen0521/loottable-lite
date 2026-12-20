@@ -13,7 +13,7 @@
 - Edit **1 drop table** with item weights, live normalized drop chances, quantity ranges and nested sub-tables
 - Start from built-in game presets such as **ARPG Boss Drop**, **Roguelike Relic Chest**, **Gacha Banner (Soft 74 / Hard 90)** and **Survival Scavenge Crate**
 - Configure **soft pity** (weight ramp after a set number of rolls) and **hard pity** (guaranteed drop at a cap roll), with a reset-on-hit option
-- Run **up to 10,000 Monte Carlo rolls** and see observed drop rates, rarity shares, pity trigger counts and the **P50 / P90 / P99 rolls-to-target** pity curve
+- Run **up to 10,000 Monte Carlo rolls** and see observed drop rates, rarity shares, pity trigger counts and the **Table Opens-to-Target (P50 / P90 / P99)** pity curve (1 iteration = 1 table open of defaultRollCount draws)
 - Test single rolls and 10-roll bursts with a live pity counter
 - Export the table as **Unity LootTablePro JSON**
 
@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | Weighted drop-table & pity editing in the browser | ✅ (1 table) | ✅ (multi-table) |
 | Monte Carlo simulation | ✅ up to 10,000 rolls | ✅ up to 100,000 rolls |
-| Pity curve (P50 / P90 / P99) & live roll testing | ✅ | ✅ |
+| Table Opens-to-Target pity curve (P50 / P90 / P99) & live roll testing | ✅ | ✅ |
 | Unity LootTablePro JSON export | ✅ | ✅ |
 | CSV, C# ScriptableObject and Godot 4 exports | ❌ | ✅ |
 | 100% offline HTML5 Pro Studio | ❌ | ✅ |
