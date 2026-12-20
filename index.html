@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LootTable Pro Lite — Free Online Loot & Pity Simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23a855f7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230f172a%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%2252%22%20height%3D%2252%22%20rx%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22url(%23g)%22%20stroke-width%3D%223%22%2F%3E%3Cpolygon%20points%3D%2232%2C14%2048%2C26%2042%2C48%2022%2C48%2016%2C26%22%20fill%3D%22url(%23g)%22%20opacity%3D%220.92%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2233%22%20r%3D%226%22%20fill%3D%22%230f172a%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root {
+  --bg: #0b0f17; --panel: #121826; --panel-2: #171f31; --border: #253048;
+  --text: #e6edf7; --muted: #8b9bb4; --accent: #3b82f6; --gold: #f59e0b;
+  --r-common: #94a3b8; --r-uncommon: #34d399; --r-rare: #3b82f6;
+  --r-epic: #a855f7; --r-legendary: #f59e0b; --r-mythic: #f43f5e;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+  font-size: 13px; line-height: 1.45;
+}
+button, input, select, textarea { font: inherit; color: var(--text); }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 18px; background: linear-gradient(90deg, #101726 0%, #151d30 100%);
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-logo {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, #f59e0b, #a855f7);
+  display: grid; place-items: center; font-weight: 800; color: #0b0f17; font-size: 15px;
+  box-shadow: 0 0 16px rgba(168,85,247,.35);
+}
+.brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .2px; }
+.badge {
+  font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+  letter-spacing: .6px; text-transform: uppercase;
+  background: rgba(245,158,11,.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245,158,11,.4);
+}
+.presets-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.btn {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px;
+  padding: 6px 11px; cursor: pointer; font-weight: 600; transition: .15s;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { border-color: #4b618c; background: #1d273d; }
+.btn.primary { background: linear-gradient(135deg, #2563eb, #7c3aed); border-color: transparent; color: #fff; }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn.gold { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: transparent; color: #0b0f17; font-weight: 700; }
+.btn.gold:hover { filter: brightness(1.08); }
+.btn.active { background: #22304c; border-color: var(--accent); color: #fff; }
+.btn.sm { padding: 4px 8px; font-size: 12px; }
+.btn.danger { color: #fda4af; border-color: rgba(244,63,94,.35); }
+.btn.danger:hover { background: rgba(244,63,94,.16); }
+.lite-banner {
+  background: linear-gradient(90deg, rgba(245,158,11,.14), rgba(168,85,247,.14));
+  border-bottom: 1px solid rgba(245,158,11,.35);
+  padding: 8px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.lite-banner span { color: #fde68a; font-size: 12.5px; }
+.lite-banner a { text-decoration: none; }
+.tabs {
+  display: flex; gap: 6px; padding: 10px 18px 0; border-bottom: 1px solid var(--border);
+  background: #0e1420; flex-wrap: wrap;
+}
+.tab {
+  padding: 8px 14px; border: 1px solid transparent; border-bottom: none;
+  border-radius: 8px 8px 0 0; cursor: pointer; background: transparent; color: var(--muted); font-weight: 600;
+}
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--bg); color: #fff; border-color: var(--border); position: relative; top: 1px; }
+.main { padding: 16px 18px 28px; max-width: 1560px; margin: 0 auto; }
+.view { display: none; }
+.view.active { display: block; }
+.grid-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; align-items: start; }
+.grid-charts { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 1080px) { .grid-2, .grid-charts { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.card-head h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .2px; }
+.muted { color: var(--muted); font-size: 12px; }
+.kpi-row { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+@media (max-width: 900px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+.kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.kpi .val { font-size: 20px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+input[type="text"], input[type="number"], select, textarea {
+  background: #0c111c; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+.check-row { display: flex; align-items: center; gap: 7px; padding-top: 18px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+table.entries { width: 100%; border-collapse: collapse; min-width: 820px; }
+table.entries th {
+  background: #0e1422; color: var(--muted); font-size: 11px; text-transform: uppercase;
+  letter-spacing: .4px; text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border);
+}
+table.entries td { padding: 5px 6px; border-bottom: 1px solid rgba(37,48,72,.55); vertical-align: middle; }
+table.entries tr:hover td { background: rgba(59,130,246,.05); }
+table.entries input[type="text"] { width: 100%; min-width: 90px; padding: 4px 6px; }
+table.entries input[type="number"] { width: 64px; padding: 4px 6px; text-align: right; }
+table.entries select { padding: 4px 5px; }
+.rarity-pill {
+  display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  border: 1px solid currentColor; white-space: nowrap;
+}
+.r-Common { color: var(--r-common); background: rgba(148,163,184,.12); }
+.r-Uncommon { color: var(--r-uncommon); background: rgba(52,211,153,.12); }
+.r-Rare { color: var(--r-rare); background: rgba(59,130,246,.14); }
+.r-Epic { color: var(--r-epic); background: rgba(168,85,247,.16); }
+.r-Legendary { color: var(--r-legendary); background: rgba(245,158,11,.16); }
+.r-Mythic { color: var(--r-mythic); background: rgba(244,63,94,.16); }
+.pct-cell { font-variant-numeric: tabular-nums; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+.warn-box { background: rgba(245,158,11,.11); border: 1px solid rgba(245,158,11,.4); color: #fde68a; border-radius: 8px; padding: 8px 11px; margin-bottom: 8px; font-size: 12px; }
+.ok-box { background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.35); color: #6ee7b7; border-radius: 8px; padding: 8px 11px; font-size: 12px; }
+.chart-box { width: 100%; height: 280px; position: relative; }
+.chart-box canvas { width: 100%; height: 100%; display: block; }
+.drops-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; margin-top: 12px; }
+.drop-card {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+  position: relative; overflow: hidden; animation: popIn .24s ease-out both;
+}
+.drop-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--bar-color, #94a3b8); }
+@keyframes popIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.drop-card .name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.drop-card .meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--muted); }
+.tag-mini { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(245,158,11,.2); color: #fbbf24; margin-left: 4px; }
+.tag-guar { background: rgba(16,185,129,.2); color: #34d399; }
+.code-box {
+  width: 100%; min-height: 330px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; line-height: 1.5; background: #090d16; color: #dbeafe;
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px; resize: vertical;
+}
+.pro-gate { text-align: center; padding: 36px 20px; border: 1px dashed rgba(245,158,11,.45); border-radius: 10px; background: rgba(245,158,11,.06); }
+.pro-gate h3 { margin: 0 0 8px; font-size: 16px; color: #fbbf24; }
+.pro-gate p { margin: 0 0 16px; color: var(--muted); max-width: 480px; margin-inline: auto; }
+.sub-tree { font-family: ui-monospace, monospace; font-size: 12px; background: #0c111c; border: 1px solid var(--border); border-radius: 8px; padding: 10px; white-space: pre-wrap; color: #cbd5e1; }
+.footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.footer a { color: #93c5fd; text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+.toast { position: fixed; right: 18px; bottom: 18px; background: #1e293b; border: 1px solid #3b82f6; color: #fff; padding: 9px 14px; border-radius: 8px; font-weight: 600; opacity: 0; pointer-events: none; transition: .2s; z-index: 90; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body data-mode="lite">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">LT</div>
+    <div><h1>LootTable Pro</h1></div>
+    <span class="badge">LITE DEMO</span>
+  </div>
+  <div class="presets-bar" id="presetButtons"></div>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <a class="btn gold" href="https://wuyoung.gumroad.com/l/loottable-pro" target="_blank" rel="noopener">Unlock Pro ($7.99) →</a>
+  </div>
+</header>
+
+
+<div class="lite-banner">
+  <span><strong>Free Lite Demo:</strong> 1 table &amp; up to 10,000 Monte Carlo rolls. Upgrade to <strong>LootTable Pro ($7.99)</strong> for 100,000-roll sims, multi-table editing, CSV/C#/Godot exports, and the full Unity 2022.3 LTS+ / Unity 6 Runtime + Editor package.</span>
+  <a class="btn gold sm" href="https://wuyoung.gumroad.com/l/loottable-pro" target="_blank" rel="noopener">Get LootTable Pro ($7.99)</a>
+</div>
+
+<nav class="tabs" id="mainTabs">
+  <button class="tab active" data-tab="studio">1. Table &amp; Pity Studio</button>
+  <button class="tab" data-tab="sim">2. Monte Carlo Simulator</button>
+  <button class="tab" data-tab="tester">3. Live Drop Tester</button>
+  <button class="tab" data-tab="export">4. Export (JSON / Pro)</button>
+</nav>
+
+<main class="main">
+  <section class="view active" id="view-studio">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2>Loot Table Entries</h2>
+            <select id="activeTableSelect" title="Select active table"></select>
+            <span class="muted">(Lite: 1 root table)</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn sm primary" id="btnAddEntry">+ Add Entry</button>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field"><label>Table ID</label><input type="text" id="tblId"></div>
+          <div class="field"><label>Display Name</label><input type="text" id="tblName"></div>
+          <div class="field"><label>Default Rolls</label><input type="number" id="tblRolls" min="1" max="100"></div>
+          <div class="check-row"><input type="checkbox" id="tblNoDup"><label for="tblNoDup" style="cursor:pointer;">No Duplicates Pool</label></div>
+        </div>
+        <div class="table-wrap">
+          <table class="entries">
+            <thead>
+              <tr>
+                <th>On</th><th>Display Name</th><th>Item ID</th><th>Rarity</th>
+                <th>Weight</th><th>Norm %</th><th>Qty Min/Max</th><th>Guar</th>
+                <th>Lv Min/Max</th><th>Req / Exc Tag</th><th>Sub-Table</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="entriesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="card-head">
+            <h2>Pity / Bad-Luck Protection</h2>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
+              <input type="checkbox" id="pityEnabled"> Enable Pity
+            </label>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Target Rarity (or higher)</label><select id="pityRarity"></select></div>
+            <div class="field"><label>Soft Pity Start Roll</label><input type="number" id="pitySoftStart" min="0" max="500"></div>
+            <div class="field"><label>Soft Pity Weight Step / Roll</label><input type="number" id="pitySoftStep" min="0" step="0.5"></div>
+            <div class="field"><label>Hard Pity Cap Roll</label><input type="number" id="pityHardCap" min="0" max="500"></div>
+          </div>
+          <div class="check-row" style="padding-top:10px;">
+            <input type="checkbox" id="pityReset"><label for="pityReset" style="cursor:pointer;">Reset counter when target rarity drops</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Nested Sub-Table Preview &amp; Cycle Check</h2>
+            <span id="cycleBadge" class="badge">NO CYCLES</span>
+          </div>
+          <div class="sub-tree" id="subTableTree"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Live Audit Warnings</h2></div>
+          <div id="studioAudit"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-sim">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-head">
+        <h2>Monte Carlo Simulation Controls</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="btn sm iter-btn" data-iter="1000">1,000 Rolls</button>
+          <button class="btn sm iter-btn active" data-iter="10000">10,000 Rolls</button>
+          <button class="btn sm iter-btn" data-iter="100000" id="btnIter100k">🔒 100,000 Rolls (Pro)</button>
+          <button class="btn primary" id="btnRunSim">▶ Run Simulation</button>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>PRNG Seed</label><input type="number" id="simSeed" value="1337"></div>
+        <div class="field"><label>Player Level</label><input type="number" id="simLevel" value="15" min="1"></div>
+        <div class="field"><label>Active Tags (comma-separated)</label><input type="text" id="simTags" placeholder="e.g. cursed_run, boss"></div>
+        <div class="check-row"><input type="checkbox" id="simTrackPity" checked><label for="simTrackPity" style="cursor:pointer;">Track Pity State</label></div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="label">Iterations</div><div class="val" id="kpiIter">—</div></div>
+      <div class="kpi"><div class="label">Total Drops</div><div class="val" id="kpiDrops">—</div></div>
+      <div class="kpi"><div class="label">Pity Triggers</div><div class="val" id="kpiPity">—</div></div>
+      <div class="kpi"><div class="label">Target P50 / P90 / P99</div><div class="val" id="kpiPct">—</div></div>
+      <div class="kpi"><div class="label">Sim Time</div><div class="val" id="kpiTime">—</div></div>
+    </div>
+
+    <div id="simWarnings"></div>
+
+    <div class="grid-charts">
+      <div class="card">
+        <div class="card-head">
+          <h2>(a) Per-Item Drop Rate Histogram</h2>
+          <span class="muted">Observed drop rate per iteration</span>
+        </div>
+        <div class="chart-box"><canvas id="chartItems"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>(b) Rarity Distribution Bar</h2>
+          <span class="muted">Share of total drops by rarity tier</span>
+        </div>
+        <div class="chart-box"><canvas id="chartRarity"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-head">
+        <h2>(c) Rolls-to-Target Pity Curve (P50 / P90 / P99)</h2>
+        <span class="muted" id="pityCurveSub">Cumulative probability of hitting target rarity by roll N</span>
+      </div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartPity"></canvas></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-tester">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Live Seeded Drop Tester</h2>
+          <div class="muted">Test single rolls or 10-roll bursts with live pity counter tracking.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="badge" id="livePityBadge">Pity Counter: 0</span>
+          <button class="btn primary" id="btnRoll1">🎲 Roll x1</button>
+          <button class="btn gold" id="btnRoll10">⚡ Roll x10</button>
+          <button class="btn sm" id="btnResetPity">Reset Pity</button>
+        </div>
+      </div>
+      <div class="drops-grid" id="dropsGrid"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-export">
+    <div class="card">
+      <div class="card-head">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="exportSubTabs">
+          <button class="btn sm active" data-exp="json">Unity LootTablePro JSON</button>
+          <button class="btn sm" data-exp="csv">🔒 CSV (Pro)</button>
+          <button class="btn sm" data-exp="csharp">🔒 C# ScriptableObject (Pro)</button>
+          <button class="btn sm" data-exp="godot">🔒 Godot .tres / JSON (Pro)</button>
+        </div>
+        <div style="display:flex;gap:6px;" id="exportActions">
+          <button class="btn sm" id="btnCopyExport">Copy</button>
+          <button class="btn sm primary" id="btnDownloadExport">Download</button>
+        </div>
+      </div>
+      <div id="exportContent"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div><strong>LootTable Pro v1.0</strong> — 100% Offline Deterministic Probability Studio • Author &amp; Support: <a href="https://junwen0521.itch.io/" target="_blank" rel="noopener">Zhang Jun Wen</a></div>
+    <div><a href="https://wuyoung.gumroad.com/l/loottable-pro" target="_blank" rel="noopener">Upgrade to Full Pro ($7.99)</a></div>
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const IS_LITE = document.body.dataset.mode === 'lite';
+  const GUMROAD_URL = 'https://wuyoung.gumroad.com/l/loottable-pro';
+  const RARITIES = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+  const RARITY_COLORS = {
+    Common: '#94a3b8', Uncommon: '#34d399', Rare: '#3b82f6',
+    Epic: '#a855f7', Legendary: '#f59e0b', Mythic: '#f43f5e'
+  };
+  const rarityIdx = r => Math.max(0, RARITIES.indexOf(r));
+
+  class FastRng {
+    constructor(seed) {
+      let s = (Number(seed) >>> 0) || 1337;
+      const sm = () => {
+        s = (s + 0x9e3779b9) >>> 0;
+        let z = s;
+        z = Math.imul(z ^ (z >>> 16), 0x85ebca6b) >>> 0;
+        z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35) >>> 0;
+        return (z ^ (z >>> 16)) >>> 0;
+      };
+      this.s0 = sm(); this.s1 = sm(); this.s2 = sm(); this.s3 = sm();
+      if ((this.s0 | this.s1 | this.s2 | this.s3) === 0) this.s0 = 1;
+    }
+    nextU32() {
+      const rotl = (x, k) => ((x << k) | (x >>> (32 - k))) >>> 0;
+      const res = Math.imul(rotl(Math.imul(this.s1, 5) >>> 0, 7), 9) >>> 0;
+      const t = (this.s1 << 9) >>> 0;
+      this.s2 ^= this.s0; this.s3 ^= this.s1; this.s1 ^= this.s2; this.s0 ^= this.s3;
+      this.s2 ^= t; this.s3 = rotl(this.s3, 11);
+      return res;
+    }
+    nextDouble() { return this.nextU32() / 4294967296; }
+    nextRangeInclusive(min, max) {
+      if (max <= min) return min;
+      return min + Math.floor(this.nextDouble() * (max - min + 1));
+    }
+  }
+
+  function makePresets() {
+    return [
+      {
+        name: 'ARPG Boss Drop',
+        root: {
+          tableId: 'arpg_boss_drop', displayName: 'ARPG Boss Drop',
+          description: 'Guaranteed gold + 3 weighted rolls with Legendary pity and nested Gem Pouch.',
+          defaultRolls: 3, noDuplicates: false,
+          pityRule: { enabled: true, targetRarity: 'Legendary', softPityStart: 8, softPityWeightStepPerRoll: 2.5, hardPityCap: 15, resetOnHit: true },
+          entries: [
+            { itemId: 'gold_coins', displayName: 'Boss Gold Pile', rarity: 'Common', weight: 1, minQuantity: 250, maxQuantity: 500, guaranteed: true, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'iron_blade', displayName: 'Tempered Blade', rarity: 'Common', weight: 45, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'knight_helm', displayName: 'Vanguard Helm', rarity: 'Uncommon', weight: 28, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'runic_ring', displayName: 'Runic Signet', rarity: 'Rare', weight: 14, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'sub_gems_entry', displayName: 'Gem Pouch (Sub)', rarity: 'Rare', weight: 8, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: 'sub_boss_gems', isSubTable: true, enabled: true },
+            { itemId: 'abyssal_cloak', displayName: 'Abyssal Cloak', rarity: 'Epic', weight: 4, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 10, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'sunfire_greatsword', displayName: 'Sunfire Greatsword', rarity: 'Legendary', weight: 1, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 1, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true }
+          ]
+        },
+        subTables: {
+          sub_boss_gems: {
+            tableId: 'sub_boss_gems', displayName: 'Boss Gem Pouch', description: 'Nested gem sub-table',
+            defaultRolls: 1, noDuplicates: false,
+            pityRule: { enabled: false, targetRarity: 'Legendary', softPityStart: 0, softPityWeightStepPerRoll: 0, hardPityCap: 0, resetOnHit: true },
+            entries: [
+              { itemId: 'gem_ruby', displayName: 'Flawed Ruby', rarity: 'Uncommon', weight: 50, minQuantity: 1, maxQuantity: 3, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+              { itemId: 'gem_sapphire', displayName: 'Cut Sapphire', rarity: 'Rare', weight: 35, minQuantity: 1, maxQuantity: 2, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+              { itemId: 'gem_diamond', displayName: 'Radiant Diamond', rarity: 'Epic', weight: 15, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true }
+            ]
+          }
+        }
+      },
+      {
+        name: 'Roguelike Relic Chest',
+        root: {
+          tableId: 'roguelike_relic_chest', displayName: 'Roguelike Relic Chest',
+          description: 'Pick 3 unique relics (No-Duplicates enabled) with optional Cursed tag pool.',
+          defaultRolls: 3, noDuplicates: true,
+          pityRule: { enabled: false, targetRarity: 'Legendary', softPityStart: 0, softPityWeightStepPerRoll: 0, hardPityCap: 0, resetOnHit: true },
+          entries: [
+            { itemId: 'relic_swift_boots', displayName: 'Swift Boots', rarity: 'Common', weight: 30, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'relic_lucky_dice', displayName: 'Loaded Dice', rarity: 'Uncommon', weight: 25, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'relic_frost_orb', displayName: 'Frostbite Orb', rarity: 'Rare', weight: 18, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'relic_phoenix_feather', displayName: 'Phoenix Feather', rarity: 'Epic', weight: 12, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'relic_chrono_lens', displayName: 'Chrono Lens', rarity: 'Legendary', weight: 5, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'relic_cursed_vault', displayName: 'Cursed Vault (Sub)', rarity: 'Epic', weight: 10, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: 'cursed_run', excludedTag: '', subTableId: 'sub_cursed_relics', isSubTable: true, enabled: true }
+          ]
+        },
+        subTables: {
+          sub_cursed_relics: {
+            tableId: 'sub_cursed_relics', displayName: 'Cursed Relic Vault', description: 'Unlocked by cursed_run tag',
+            defaultRolls: 1, noDuplicates: false,
+            pityRule: { enabled: false, targetRarity: 'Mythic', softPityStart: 0, softPityWeightStepPerRoll: 0, hardPityCap: 0, resetOnHit: true },
+            entries: [
+              { itemId: 'relic_blood_chalice', displayName: 'Blood Chalice', rarity: 'Epic', weight: 60, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+              { itemId: 'relic_void_crown', displayName: 'Void Crown', rarity: 'Mythic', weight: 40, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true }
+            ]
+          }
+        }
+      },
+      {
+        name: 'Gacha Banner (74/90)',
+        root: {
+          tableId: 'gacha_banner_90', displayName: 'Gacha Banner (Soft 74 / Hard 90)',
+          description: '0.6% base 5-Star rate, soft pity ramp starting at roll 74, guaranteed hard pity at roll 90.',
+          defaultRolls: 1, noDuplicates: false,
+          pityRule: { enabled: true, targetRarity: 'Legendary', softPityStart: 74, softPityWeightStepPerRoll: 6.0, hardPityCap: 90, resetOnHit: true },
+          entries: [
+            { itemId: 'unit_3star_a', displayName: '3★ Recruit Blade', rarity: 'Common', weight: 47.0, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'unit_3star_b', displayName: '3★ Apprentice Wand', rarity: 'Common', weight: 47.3, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'unit_4star_hero', displayName: '4★ Vanguard Captain', rarity: 'Epic', weight: 5.1, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'unit_5star_featured', displayName: '5★ Astral Valkyrie', rarity: 'Legendary', weight: 0.6, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true }
+          ]
+        },
+        subTables: {}
+      },
+      {
+        name: 'Survival Scavenge Crate',
+        root: {
+          tableId: 'survival_scavenge_crate', displayName: 'Survival Scavenge Crate',
+          description: 'Post-apocalypse supply crate with quantity ranges and nested Medical Kit.',
+          defaultRolls: 2, noDuplicates: false,
+          pityRule: { enabled: false, targetRarity: 'Epic', softPityStart: 0, softPityWeightStepPerRoll: 0, hardPityCap: 0, resetOnHit: true },
+          entries: [
+            { itemId: 'scrap_metal', displayName: 'Scrap Metal', rarity: 'Common', weight: 42, minQuantity: 3, maxQuantity: 8, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'canned_food', displayName: 'Canned Rations', rarity: 'Common', weight: 30, minQuantity: 1, maxQuantity: 3, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'ammo_9mm', displayName: '9mm Rounds', rarity: 'Uncommon', weight: 15, minQuantity: 6, maxQuantity: 18, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'sub_medkit', displayName: 'Medical Kit (Sub)', rarity: 'Uncommon', weight: 9, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: 'sub_medical_kit', isSubTable: true, enabled: true },
+            { itemId: 'military_rifle', displayName: 'Tactical Carbine', rarity: 'Epic', weight: 4, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true }
+          ]
+        },
+        subTables: {
+          sub_medical_kit: {
+            tableId: 'sub_medical_kit', displayName: 'Field Medical Kit', description: 'Nested medical supplies',
+            defaultRolls: 1, noDuplicates: false,
+            pityRule: { enabled: false, targetRarity: 'Rare', softPityStart: 0, softPityWeightStepPerRoll: 0, hardPityCap: 0, resetOnHit: true },
+            entries: [
+              { itemId: 'med_bandage', displayName: 'Sterile Bandage', rarity: 'Common', weight: 65, minQuantity: 2, maxQuantity: 4, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+              { itemId: 'med_stim', displayName: 'Adrenaline Stim', rarity: 'Rare', weight: 35, minQuantity: 1, maxQuantity: 2, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true }
+            ]
+          }
+        }
+      },
+      {
+        name: 'Idle Crafting Box',
+        root: {
+          tableId: 'idle_crafting_box', displayName: 'Idle Crafting Box',
+          description: 'High-volume resource box with Mythic catalyst pity every 50 opens.',
+          defaultRolls: 2, noDuplicates: false,
+          pityRule: { enabled: true, targetRarity: 'Mythic', softPityStart: 35, softPityWeightStepPerRoll: 1.5, hardPityCap: 50, resetOnHit: true },
+          entries: [
+            { itemId: 'mat_wood', displayName: 'Timber Bundle', rarity: 'Common', weight: 40, minQuantity: 10, maxQuantity: 25, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'mat_ore', displayName: 'Mithril Ore', rarity: 'Uncommon', weight: 32, minQuantity: 5, maxQuantity: 15, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'mat_crystal', displayName: 'Aether Crystal', rarity: 'Rare', weight: 18, minQuantity: 2, maxQuantity: 6, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'mat_core', displayName: 'Arcane Core', rarity: 'Epic', weight: 8.5, minQuantity: 1, maxQuantity: 2, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true },
+            { itemId: 'mat_catalyst', displayName: 'Primordial Catalyst', rarity: 'Mythic', weight: 1.5, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true }
+          ]
+        },
+        subTables: {}
+      }
+    ];
+  }
+
+  function passesConditions(e, ctx) {
+    const lv = ctx.playerLevel || 1;
+    if (e.minLevel > 0 && lv < e.minLevel) return false;
+    if (e.maxLevel > 0 && lv > e.maxLevel) return false;
+    const req = (e.requiredTag || '').trim().toLowerCase();
+    const exc = (e.excludedTag || '').trim().toLowerCase();
+    const tags = ctx.activeTags || [];
+    if (req && !tags.includes(req)) return false;
+    if (exc && tags.includes(exc)) return false;
+    return true;
+  }
+
+  function rollQty(e, rng) {
+    const minQ = Math.max(1, Math.floor(Number(e.minQuantity) || 1));
+    const maxQ = Math.max(minQ, Math.floor(Number(e.maxQuantity) || minQ));
+    return minQ === maxQ ? minQ : rng.nextRangeInclusive(minQ, maxQ);
+  }
+
+  function rollTable(table, rng, ctx, subLookup, pityCounters, stack = new Set(), depth = 0, out = []) {
+    if (!table || !table.entries || !table.entries.length) return out;
+    const key = table.tableId || '__root__';
+    if (depth >= 8 || stack.has(key)) return out;
+    stack.add(key);
+
+    const rollCount = Math.max(1, Number(ctx.rollCount) || Number(table.defaultRolls) || 1);
+    const noDup = Boolean(ctx.noDuplicates || table.noDuplicates);
+    const guaranteed = [];
+    const weighted = [];
+
+    for (const e of table.entries) {
+      if (!e.enabled || !passesConditions(e, ctx)) continue;
+      if (e.guaranteed) guaranteed.push(e);
+      else if (Number(e.weight) > 0) weighted.push(e);
+    }
+
+    const emit = (e, wasGuar, wasPity) => {
+      if (e.isSubTable && e.subTableId) {
+        const sub = subLookup[e.subTableId];
+        if (sub) {
+          const times = rollQty(e, rng);
+          for (let t = 0; t < times; t++) {
+            rollTable(sub, rng, {
+              playerLevel: ctx.playerLevel,
+              activeTags: ctx.activeTags,
+              noDuplicates: sub.noDuplicates,
+              rollCount: sub.defaultRolls || 1
+            }, subLookup, pityCounters, stack, depth + 1, out);
+          }
+        }
+        return;
+      }
+      out.push({
+        itemId: e.itemId || e.displayName,
+        displayName: e.displayName || e.itemId,
+        rarity: e.rarity || 'Common',
+        quantity: rollQty(e, rng),
+        wasGuaranteed: wasGuar,
+        wasPityTriggered: wasPity,
+        sourceTableId: key
+      });
+    };
+
+    for (const g of guaranteed) emit(g, true, false);
+
+    const pool = noDup ? weighted.slice() : weighted;
+    const pity = table.pityRule;
+    const usePity = Boolean(pity && pity.enabled && pityCounters);
+    const targetIdx = usePity ? rarityIdx(pity.targetRarity) : 4;
+
+    for (let r = 0; r < rollCount; r++) {
+      if (!pool.length) break;
+      const curIdx = usePity ? ((pityCounters[key] || 0) + 1) : 0;
+      const hardActive = usePity && pity.hardPityCap > 0 && curIdx >= pity.hardPityCap;
+      const softActive = usePity && pity.softPityStart > 0 && pity.softPityWeightStepPerRoll > 0 && curIdx >= pity.softPityStart;
+
+      let cands = pool;
+      let hardUsed = false;
+      if (hardActive) {
+        const tCands = pool.filter(e => rarityIdx(e.rarity) >= targetIdx);
+        if (tCands.length) { cands = tCands; hardUsed = true; }
+      }
+
+      const softBonus = softActive ? (curIdx - pity.softPityStart + 1) * Number(pity.softPityWeightStepPerRoll) : 0;
+      let totalW = 0;
+      for (const e of cands) {
+        let w = Number(e.weight);
+        if (softActive && !hardUsed && rarityIdx(e.rarity) >= targetIdx) w += softBonus;
+        if (w > 0) totalW += w;
+      }
+      if (totalW <= 0) break;
+
+      const pick = rng.nextDouble() * totalW;
+      let acc = 0, chosen = cands[cands.length - 1];
+      for (const e of cands) {
+        let w = Number(e.weight);
+        if (softActive && !hardUsed && rarityIdx(e.rarity) >= targetIdx) w += softBonus;
+        if (w <= 0) continue;
+        acc += w;
+        if (pick < acc) { chosen = e; break; }
+      }
+
+      const hitTarget = usePity && rarityIdx(chosen.rarity) >= targetIdx;
+      const wasPity = hardUsed || (softActive && hitTarget);
+      if (usePity) {
+        pityCounters[key] = (hitTarget && pity.resetOnHit) ? 0 : curIdx;
+      }
+
+      emit(chosen, false, wasPity);
+      if (noDup) {
+        const idx = pool.indexOf(chosen);
+        if (idx >= 0) pool.splice(idx, 1);
+      }
+    }
+
+    stack.delete(key);
+    return out;
+  }
+
+  function auditTable(table, subLookup, ctx) {
+    const warnings = [];
+    if (!table || !table.entries.length) { warnings.push('Table has no entries.'); return warnings; }
+    let enabledCount = 0, eligW = 0, eligPity = 0;
+    const pity = table.pityRule || {};
+    const tIdx = rarityIdx(pity.targetRarity || 'Legendary');
+    for (const e of table.entries) {
+      if (!e.enabled) continue;
+      enabledCount++;
+      const lbl = e.displayName || e.itemId;
+      if (!e.guaranteed && Number(e.weight) <= 0) warnings.push("Entry '" + lbl + "' has non-positive weight (" + e.weight + ").");
+      if (e.minQuantity > e.maxQuantity && e.maxQuantity > 0) warnings.push("Entry '" + lbl + "' has minQty > maxQty.");
+      if (e.minLevel > 0 && e.maxLevel > 0 && e.minLevel > e.maxLevel) warnings.push("Entry '" + lbl + "' has impossible level range (" + e.minLevel + ".." + e.maxLevel + ").");
+      if (e.requiredTag && e.excludedTag && e.requiredTag.trim().toLowerCase() === e.excludedTag.trim().toLowerCase()) {
+        warnings.push("Entry '" + lbl + "' requires and excludes the same tag '" + e.requiredTag + "'.");
+      }
+      if (e.isSubTable) {
+        if (!e.subTableId) warnings.push("Sub-table entry '" + lbl + "' has empty subTableId.");
+        else if (!subLookup[e.subTableId]) warnings.push("Sub-table entry '" + lbl + "' references missing sub-table '" + e.subTableId + "'.");
+      }
+      if (passesConditions(e, ctx) && !e.guaranteed && Number(e.weight) > 0) {
+        eligW++;
+        if (pity.enabled && rarityIdx(e.rarity) >= tIdx) eligPity++;
+      }
+    }
+    if (enabledCount === 0) warnings.push('All entries are disabled.');
+    if (pity.enabled) {
+      if (pity.softPityStart > 0 && pity.hardPityCap > 0 && pity.softPityStart > pity.hardPityCap)
+        warnings.push("Soft pity start (" + pity.softPityStart + ") exceeds hard pity cap (" + pity.hardPityCap + ").");
+      if (eligW > 0 && eligPity === 0)
+        warnings.push("Pity target rarity '" + pity.targetRarity + "' has no eligible weighted entries under current context.");
+    }
+    const visited = new Set(), stack = new Set();
+    const walk = (t) => {
+      if (!t) return;
+      const id = t.tableId || '__root__';
+      if (stack.has(id)) { warnings.push("Sub-table cycle detected involving '" + id + "'."); return; }
+      stack.add(id); visited.add(id);
+      for (const e of t.entries) {
+        if (e.enabled && e.isSubTable && e.subTableId) {
+          if (stack.has(e.subTableId)) warnings.push("Sub-table cycle detected: '" + id + "' -> '" + e.subTableId + "'.");
+          else if (!visited.has(e.subTableId) && subLookup[e.subTableId]) walk(subLookup[e.subTableId]);
+        }
+      }
+      stack.delete(id);
+    };
+    walk(table);
+    return warnings;
+  }
+
+  function simulate(table, subLookup, ctx, iterations, seed, trackPity) {
+    const t0 = performance.now();
+    const rng = new FastRng(seed);
+    const pityCounters = trackPity ? {} : null;
+    const itemMap = new Map();
+    const rarityCounts = [0, 0, 0, 0, 0, 0];
+    const rollsToTarget = [];
+    const targetIdx = (table.pityRule && table.pityRule.enabled) ? rarityIdx(table.pityRule.targetRarity) : 4;
+    let totalDrops = 0, pityTriggers = 0, sinceTarget = 0;
+
+    for (let i = 0; i < iterations; i++) {
+      const drops = rollTable(table, rng, ctx, subLookup, pityCounters, new Set(), 0, []);
+      sinceTarget++;
+      let hit = false;
+      for (let d = 0; d < drops.length; d++) {
+        const dr = drops[d];
+        totalDrops++;
+        if (dr.wasPityTriggered) pityTriggers++;
+        const ri = rarityIdx(dr.rarity);
+        rarityCounts[ri]++;
+        if (ri >= targetIdx) hit = true;
+        let st = itemMap.get(dr.itemId);
+        if (!st) {
+          st = { itemId: dr.itemId, displayName: dr.displayName, rarity: dr.rarity, dropCount: 0, totalQty: 0 };
+          itemMap.set(dr.itemId, st);
+        }
+        st.dropCount++;
+        st.totalQty += dr.quantity;
+      }
+      if (hit) { rollsToTarget.push(sinceTarget); sinceTarget = 0; }
+    }
+
+    const elapsedMs = performance.now() - t0;
+    const itemStats = Array.from(itemMap.values()).map(s => ({
+      ...s,
+      rate: s.dropCount / iterations,
+      share: totalDrops > 0 ? s.dropCount / totalDrops : 0,
+      avgQty: s.dropCount > 0 ? s.totalQty / s.dropCount : 0
+    })).sort((a, b) => b.dropCount - a.dropCount);
+
+    const rarityStats = RARITIES.map((r, i) => ({
+      rarity: r, count: rarityCounts[i],
+      rate: rarityCounts[i] / iterations,
+      share: totalDrops > 0 ? rarityCounts[i] / totalDrops : 0
+    }));
+
+    rollsToTarget.sort((a, b) => a - b);
+    const pct = p => rollsToTarget.length ? rollsToTarget[Math.min(rollsToTarget.length - 1, Math.max(0, Math.ceil(p * rollsToTarget.length) - 1))] : 0;
+    const avgToTarget = rollsToTarget.length ? rollsToTarget.reduce((a, b) => a + b, 0) / rollsToTarget.length : 0;
+
+    return {
+      iterations, totalDrops, elapsedMs, itemStats, rarityStats,
+      pityTriggers, rollsToTarget, targetRarity: RARITIES[targetIdx],
+      avgToTarget, p50: pct(0.5), p90: pct(0.9), p99: pct(0.99),
+      warnings: auditTable(table, subLookup, ctx)
+    };
+  }
+
+  const PRESETS = makePresets();
+  const state = {
+    presetIdx: 0,
+    rootTable: null,
+    subTables: {},
+    activeTableKey: '__root__',
+    simIterations: 10000,
+    lastReport: null,
+    livePity: {},
+    liveRollCounter: 1,
+    exportTab: 'json'
+  };
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  function escHtml(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function getActiveTable() {
+    if (state.activeTableKey === '__root__' || IS_LITE) return state.rootTable;
+    return state.subTables[state.activeTableKey] || state.rootTable;
+  }
+
+  function getSimContext() {
+    const rawTags = ($('#simTags').value || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    return {
+      playerLevel: Math.max(1, Number($('#simLevel').value) || 1),
+      activeTags: rawTags,
+      noDuplicates: state.rootTable.noDuplicates,
+      rollCount: state.rootTable.defaultRolls
+    };
+  }
+
+  function loadPreset(idx) {
+    state.presetIdx = idx;
+    const p = structuredClone(PRESETS[idx]);
+    state.rootTable = p.root;
+    state.subTables = p.subTables || {};
+    state.activeTableKey = '__root__';
+    state.livePity = {};
+    $$('#presetButtons .btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    renderStudio();
+    runSimulation();
+    renderExport();
+    $('#dropsGrid').innerHTML = '<div class="muted">Click <strong>Roll x1</strong> or <strong>Roll x10</strong> to test drops with live pity tracking.</div>';
+    updateLivePityBadge();
+  }
+
+  function renderTableSelect() {
+    const sel = $('#activeTableSelect');
+    sel.innerHTML = '';
+    const rootOpt = document.createElement('option');
+    rootOpt.value = '__root__';
+    rootOpt.textContent = 'Root: ' + state.rootTable.displayName + ' (' + state.rootTable.tableId + ')';
+    sel.appendChild(rootOpt);
+    if (!IS_LITE) {
+      for (const [id, st] of Object.entries(state.subTables)) {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = 'Sub: ' + st.displayName + ' (' + id + ')';
+        sel.appendChild(opt);
+      }
+    }
+    sel.value = state.activeTableKey;
+  }
+
+  function renderStudio() {
+    renderTableSelect();
+    const tbl = getActiveTable();
+    $('#tblId').value = tbl.tableId;
+    $('#tblName').value = tbl.displayName;
+    $('#tblRolls').value = tbl.defaultRolls;
+    $('#tblNoDup').checked = Boolean(tbl.noDuplicates);
+
+    const pity = tbl.pityRule || (tbl.pityRule = { enabled: false, targetRarity: 'Legendary', softPityStart: 0, softPityWeightStepPerRoll: 0, hardPityCap: 0, resetOnHit: true });
+    $('#pityEnabled').checked = Boolean(pity.enabled);
+    $('#pityRarity').value = pity.targetRarity || 'Legendary';
+    $('#pitySoftStart').value = pity.softPityStart || 0;
+    $('#pitySoftStep').value = pity.softPityWeightStepPerRoll || 0;
+    $('#pityHardCap').value = pity.hardPityCap || 0;
+    $('#pityReset').checked = pity.resetOnHit !== false;
+
+    const totalW = tbl.entries.reduce((s, e) => s + (e.enabled && !e.guaranteed && Number(e.weight) > 0 ? Number(e.weight) : 0), 0);
+    const tbody = $('#entriesBody');
+    tbody.innerHTML = '';
+
+    tbl.entries.forEach((e, idx) => {
+      const tr = document.createElement('tr');
+      const normPct = e.guaranteed ? 'GUAR' : (e.enabled && Number(e.weight) > 0 && totalW > 0 ? ((Number(e.weight) / totalW) * 100).toFixed(2) + '%' : '0.00%');
+      const rarOpts = RARITIES.map(r => '<option value="' + r + '"' + (r === e.rarity ? ' selected' : '') + '>' + r + '</option>').join('');
+      tr.innerHTML =
+        '<td><input type="checkbox" data-k="enabled"' + (e.enabled ? ' checked' : '') + '></td>' +
+        '<td><input type="text" data-k="displayName" value="' + escHtml(e.displayName) + '"></td>' +
+        '<td><input type="text" data-k="itemId" value="' + escHtml(e.itemId) + '"></td>' +
+        '<td><select data-k="rarity">' + rarOpts + '</select></td>' +
+        '<td><input type="number" step="0.1" min="0" data-k="weight" value="' + e.weight + '"></td>' +
+        '<td class="pct-cell"><span class="rarity-pill r-' + e.rarity + '">' + normPct + '</span></td>' +
+        '<td style="white-space:nowrap;"><input type="number" min="1" style="width:48px" data-k="minQuantity" value="' + e.minQuantity + '"> / <input type="number" min="1" style="width:48px" data-k="maxQuantity" value="' + e.maxQuantity + '"></td>' +
+        '<td><input type="checkbox" data-k="guaranteed"' + (e.guaranteed ? ' checked' : '') + '></td>' +
+        '<td style="white-space:nowrap;"><input type="number" min="0" style="width:46px" data-k="minLevel" value="' + e.minLevel + '"> / <input type="number" min="0" style="width:46px" data-k="maxLevel" value="' + e.maxLevel + '"></td>' +
+        '<td style="white-space:nowrap;"><input type="text" style="width:74px" placeholder="req" data-k="requiredTag" value="' + escHtml(e.requiredTag) + '"> <input type="text" style="width:74px" placeholder="exc" data-k="excludedTag" value="' + escHtml(e.excludedTag) + '"></td>' +
+        '<td style="white-space:nowrap;"><input type="checkbox" data-k="isSubTable"' + (e.isSubTable ? ' checked' : '') + ' title="Is Sub-Table"> <input type="text" style="width:92px" placeholder="subTableId" data-k="subTableId" value="' + escHtml(e.subTableId) + '"></td>' +
+        '<td style="white-space:nowrap;"><button class="btn sm" data-act="dup" title="Duplicate">⧉</button> <button class="btn sm danger" data-act="del" title="Delete">✕</button></td>';
+
+      tr.querySelectorAll('input, select').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const k = inp.dataset.k;
+          if (inp.type === 'checkbox') e[k] = inp.checked;
+          else if (inp.type === 'number') e[k] = Number(inp.value) || 0;
+          else e[k] = inp.value;
+          renderStudio();
+          renderExport();
+        });
+      });
+      tr.querySelector('[data-act="dup"]').addEventListener('click', () => {
+        const clone = structuredClone(e);
+        clone.itemId = e.itemId + '_copy';
+        clone.displayName = e.displayName + ' (Copy)';
+        tbl.entries.splice(idx + 1, 0, clone);
+        renderStudio();
+        renderExport();
+      });
+      tr.querySelector('[data-act="del"]').addEventListener('click', () => {
+        tbl.entries.splice(idx, 1);
+        renderStudio();
+        renderExport();
+      });
+      tbody.appendChild(tr);
+    });
+
+    renderSubTablePreview();
+    renderStudioAudit();
+  }
+
+  function renderSubTablePreview() {
+    const lines = [];
+    let hasCycle = false;
+    const walk = (tbl, indent, stack) => {
+      const id = tbl.tableId || '__root__';
+      lines.push(indent + '📦 ' + tbl.displayName + ' [' + id + '] (' + tbl.entries.length + ' entries)');
+      stack.add(id);
+      for (const e of tbl.entries) {
+        if (e.enabled && e.isSubTable && e.subTableId) {
+          if (stack.has(e.subTableId)) {
+            lines.push(indent + '  ⚠ CYCLE -> ' + e.subTableId + ' (blocked at runtime)');
+            hasCycle = true;
+          } else if (state.subTables[e.subTableId]) {
+            walk(state.subTables[e.subTableId], indent + '  ↳ ', stack);
+          } else {
+            lines.push(indent + '  ❓ MISSING sub-table: ' + e.subTableId);
+          }
+        }
+      }
+      stack.delete(id);
+    };
+    walk(state.rootTable, '', new Set());
+    $('#subTableTree').textContent = lines.join('\n');
+    const cb = $('#cycleBadge');
+    cb.textContent = hasCycle ? 'CYCLE DETECTED' : 'NO CYCLES';
+    cb.style.color = hasCycle ? '#fda4af' : '#34d399';
+    cb.style.background = hasCycle ? 'rgba(244,63,94,.2)' : 'rgba(16,185,129,.18)';
+  }
+
+  function renderStudioAudit() {
+    const warnings = auditTable(state.rootTable, state.subTables, getSimContext());
+    const box = $('#studioAudit');
+    if (!warnings.length) {
+      box.innerHTML = '<div class="ok-box">✓ Table passed all audit checks (0 warnings).</div>';
+    } else {
+      box.innerHTML = warnings.map(w => '<div class="warn-box">⚠ ' + escHtml(w) + '</div>').join('');
+    }
+  }
+
+  function runSimulation() {
+    const iter = IS_LITE ? Math.min(10000, state.simIterations) : state.simIterations;
+    const seed = Number($('#simSeed').value) || 1337;
+    const trackPity = $('#simTrackPity').checked;
+    const report = simulate(state.rootTable, state.subTables, getSimContext(), iter, seed, trackPity);
+    state.lastReport = report;
+
+    $('#kpiIter').textContent = report.iterations.toLocaleString();
+    $('#kpiDrops').textContent = report.totalDrops.toLocaleString();
+    $('#kpiPity').textContent = report.pityTriggers.toLocaleString();
+    $('#kpiPct').textContent = report.rollsToTarget.length ? (report.p50 + ' / ' + report.p90 + ' / ' + report.p99) : 'N/A';
+    $('#kpiTime').textContent = report.elapsedMs.toFixed(1) + ' ms';
+
+    $('#simWarnings').innerHTML = report.warnings.length
+      ? report.warnings.map(w => '<div class="warn-box">⚠ ' + escHtml(w) + '</div>').join('')
+      : '';
+
+    drawItemChart(report);
+    drawRarityChart(report);
+    drawPityChart(report);
+  }
+
+  function setupCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(320, Math.floor(rect.width || 560));
+    const h = Math.max(200, Math.floor(rect.height || 260));
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawItemChart(report) {
+    const { ctx, w, h } = setupCanvas($('#chartItems'));
+    const stats = report.itemStats.slice(0, 10);
+    if (!stats.length) {
+      ctx.fillStyle = '#8b9bb4'; ctx.font = '13px sans-serif';
+      ctx.fillText('No drops recorded under current filters.', 16, 40);
+      return;
+    }
+    const maxRate = Math.max(...stats.map(s => s.rate), 0.001);
+    const padL = 155, padR = 115, padT = 12, padB = 14;
+    const rowH = Math.min(28, (h - padT - padB) / stats.length);
+    const barMaxW = Math.max(40, w - padL - padR);
+
+    stats.forEach((s, i) => {
+      const y = padT + i * rowH;
+      const bw = Math.max(2, (s.rate / maxRate) * barMaxW);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '600 12px sans-serif'; ctx.textAlign = 'right';
+      const label = s.displayName.length > 20 ? s.displayName.slice(0, 19) + '…' : s.displayName;
+      ctx.fillText(label, padL - 10, y + rowH * 0.65);
+
+      ctx.fillStyle = '#1b2438';
+      ctx.fillRect(padL, y + 4, barMaxW, rowH - 8);
+      ctx.fillStyle = RARITY_COLORS[s.rarity] || '#3b82f6';
+      ctx.fillRect(padL, y + 4, bw, rowH - 8);
+
+      ctx.fillStyle = '#e6edf7'; ctx.font = '11.5px ui-monospace, monospace'; ctx.textAlign = 'left';
+      ctx.fillText((s.rate * 100).toFixed(2) + '% (x' + s.avgQty.toFixed(1) + ')', padL + barMaxW + 8, y + rowH * 0.65);
+    });
+  }
+
+  function drawRarityChart(report) {
+    const { ctx, w, h } = setupCanvas($('#chartRarity'));
+    const stats = report.rarityStats;
+    const padL = 95, padR = 90, padT = 44, padB = 16;
+    const barMaxW = Math.max(60, w - padL - padR);
+
+    let sx = 16;
+    const stackW = w - 32;
+    ctx.fillStyle = '#1b2438';
+    ctx.fillRect(16, 10, stackW, 18);
+    stats.forEach(s => {
+      if (s.share <= 0) return;
+      const sw = Math.max(1, s.share * stackW);
+      ctx.fillStyle = RARITY_COLORS[s.rarity];
+      ctx.fillRect(sx, 10, sw, 18);
+      sx += sw;
+    });
+
+    const maxShare = Math.max(...stats.map(s => s.share), 0.001);
+    const rowH = (h - padT - padB) / stats.length;
+    stats.forEach((s, i) => {
+      const y = padT + i * rowH;
+      ctx.fillStyle = RARITY_COLORS[s.rarity]; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(s.rarity, padL - 10, y + rowH * 0.62);
+
+      ctx.fillStyle = '#1b2438';
+      ctx.fillRect(padL, y + 6, barMaxW, rowH - 12);
+      ctx.fillStyle = RARITY_COLORS[s.rarity];
+      ctx.fillRect(padL, y + 6, (s.share / maxShare) * barMaxW, rowH - 12);
+
+      ctx.fillStyle = '#e6edf7'; ctx.font = '11.5px ui-monospace, monospace'; ctx.textAlign = 'left';
+      ctx.fillText((s.share * 100).toFixed(2) + '%', padL + barMaxW + 8, y + rowH * 0.62);
+    });
+  }
+
+  function drawPityChart(report) {
+    const { ctx, w, h } = setupCanvas($('#chartPity'));
+    const samples = report.rollsToTarget;
+    $('#pityCurveSub').textContent = samples.length
+      ? ('Target: ' + report.targetRarity + '+ • Hits: ' + samples.length.toLocaleString() + ' • Avg: ' + report.avgToTarget.toFixed(1) + ' rolls • P50: ' + report.p50 + ' | P90: ' + report.p90 + ' | P99: ' + report.p99)
+      : ('No ' + report.targetRarity + '+ hits in this simulation.');
+
+    if (!samples.length) {
+      ctx.fillStyle = '#8b9bb4'; ctx.font = '13px sans-serif';
+      ctx.fillText('Enable pity or add a Legendary/Mythic item to visualize the Rolls-to-Target curve.', 18, 42);
+      return;
+    }
+
+    const padL = 52, padR = 24, padT = 22, padB = 34;
+    const cw = w - padL - padR, ch = h - padT - padB;
+    const maxRoll = Math.max(samples[samples.length - 1], (state.rootTable.pityRule && state.rootTable.pityRule.hardPityCap) || 1, 5);
+
+    ctx.strokeStyle = '#1f2b42'; ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const gy = padT + ch * (1 - g / 4);
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + cw, gy); ctx.stroke();
+      ctx.fillStyle = '#8b9bb4'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'right';
+      ctx.fillText((g * 25) + '%', padL - 8, gy + 4);
+    }
+
+    const n = samples.length;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + ch);
+    let ptr = 0;
+    const steps = Math.min(maxRoll, 160);
+    for (let s = 1; s <= steps; s++) {
+      const rVal = (s / steps) * maxRoll;
+      while (ptr < n && samples[ptr] <= rVal) ptr++;
+      const cdf = ptr / n;
+      const x = padL + (rVal / maxRoll) * cw;
+      const y = padT + ch * (1 - cdf);
+      ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.lineTo(padL + cw, padT + ch); ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
+    grad.addColorStop(0, 'rgba(245,158,11,0.32)');
+    grad.addColorStop(1, 'rgba(245,158,11,0.02)');
+    ctx.fillStyle = grad; ctx.fill();
+
+    const markers = [
+      { label: 'P50=' + report.p50, val: report.p50, color: '#34d399' },
+      { label: 'P90=' + report.p90, val: report.p90, color: '#3b82f6' },
+      { label: 'P99=' + report.p99, val: report.p99, color: '#f43f5e' }
+    ];
+    markers.forEach((m, idx) => {
+      const x = padL + (m.val / maxRoll) * cw;
+      ctx.strokeStyle = m.color; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ch); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = m.color; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(m.label, Math.min(w - 36, Math.max(padL + 28, x)), padT + 12 + idx * 14);
+    });
+
+    ctx.fillStyle = '#8b9bb4'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'center';
+    for (let t = 0; t <= 4; t++) {
+      const rv = Math.round((t / 4) * maxRoll);
+      ctx.fillText('Roll ' + rv, padL + (t / 4) * cw, h - 10);
+    }
+  }
+
+  function updateLivePityBadge() {
+    const c = state.livePity[state.rootTable.tableId] || 0;
+    const cap = state.rootTable.pityRule && state.rootTable.pityRule.enabled && state.rootTable.pityRule.hardPityCap
+      ? (' / ' + state.rootTable.pityRule.hardPityCap) : '';
+    $('#livePityBadge').textContent = 'Pity Counter: ' + c + cap;
+  }
+
+  function doLiveRoll(batches) {
+    const seed = (Number($('#simSeed').value) || 1337) + state.liveRollCounter++ * 7919;
+    const rng = new FastRng(seed);
+    const ctx = getSimContext();
+    const grid = $('#dropsGrid');
+    grid.innerHTML = '';
+    for (let b = 0; b < batches; b++) {
+      const drops = rollTable(state.rootTable, rng, ctx, state.subTables, state.livePity, new Set(), 0, []);
+      drops.forEach((d, idx) => {
+        const card = document.createElement('div');
+        card.className = 'drop-card';
+        card.style.setProperty('--bar-color', RARITY_COLORS[d.rarity] || '#94a3b8');
+        card.style.animationDelay = ((b * 3 + idx) * 20) + 'ms';
+        card.innerHTML =
+          '<div class="name">' + escHtml(d.displayName) + ' <span style="color:#93c5fd">x' + d.quantity + '</span></div>' +
+          '<div class="meta"><span class="rarity-pill r-' + d.rarity + '">' + d.rarity + '</span>' +
+          '<span>#' + (b + 1) + (d.wasGuaranteed ? '<span class="tag-mini tag-guar">GUAR</span>' : '') + (d.wasPityTriggered ? '<span class="tag-mini">PITY</span>' : '') + '</span></div>';
+        grid.appendChild(card);
+      });
+    }
+    if (!grid.children.length) {
+      grid.innerHTML = '<div class="muted">No items dropped under current level/tag filters.</div>';
+    }
+    updateLivePityBadge();
+  }
+
+  function csvEscape(s) {
+    const str = String(s ?? '');
+    return /[",\n\r]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+  }
+
+  function buildExportText(kind) {
+    const t = state.rootTable;
+    if (kind === 'json') return JSON.stringify(t, null, 2);
+    if (kind === 'csv') {
+      const hdr = 'itemId,displayName,rarity,weight,minQuantity,maxQuantity,guaranteed,minLevel,maxLevel,requiredTag,excludedTag,subTableId,isSubTable,enabled';
+      const rows = t.entries.map(e => [
+        csvEscape(e.itemId), csvEscape(e.displayName), e.rarity, e.weight,
+        e.minQuantity, e.maxQuantity, Boolean(e.guaranteed), e.minLevel, e.maxLevel,
+        csvEscape(e.requiredTag), csvEscape(e.excludedTag), csvEscape(e.subTableId),
+        Boolean(e.isSubTable), Boolean(e.enabled)
+      ].join(','));
+      return hdr + '\n' + rows.join('\n') + '\n';
+    }
+    if (kind === 'csharp') {
+      const cls = (t.tableId || 'CustomLoot').replace(/[^a-zA-Z0-9]/g, '_') + '_Factory';
+      return 'using LootTablePro;\n\npublic static class ' + cls + '\n{\n    public static LootTableData Create()\n    {\n        return LootTableSerializer.FromJson(@"' + JSON.stringify(t).replace(/"/g, '""') + '");\n    }\n}\n';
+    }
+    if (kind === 'godot') {
+      return '[gd_resource type="Resource" format=3]\n\n[resource]\ntable_id = "' + t.tableId + '"\ndisplay_name = "' + t.displayName + '"\ndefault_rolls = ' + t.defaultRolls + '\nno_duplicates = ' + Boolean(t.noDuplicates) + '\npity_enabled = ' + Boolean(t.pityRule && t.pityRule.enabled) + '\njson_payload = "' + JSON.stringify(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"\n';
+    }
+    return '';
+  }
+
+  function renderExport() {
+    const kind = state.exportTab;
+    const locked = IS_LITE && kind !== 'json';
+    $('#exportActions').style.display = locked ? 'none' : 'flex';
+    const box = $('#exportContent');
+    if (locked) {
+      box.innerHTML =
+        '<div class="pro-gate">' +
+        '<h3>🔒 ' + kind.toUpperCase() + ' Export is a LootTable Pro Feature</h3>' +
+        '<p>Upgrade to <strong>LootTable Pro ($7.99)</strong> to unlock CSV, C# ScriptableObject, and Godot .tres exports, 100,000-roll Monte Carlo simulations, multi-table editing, and the full Unity 2022.3 LTS+ / Unity 6 package.</p>' +
+        '<a class="btn gold" href="' + GUMROAD_URL + '" target="_blank" rel="noopener">Unlock LootTable Pro ($7.99) →</a>' +
+        '</div>';
+      return;
+    }
+    const text = buildExportText(kind);
+    box.innerHTML = '<textarea class="code-box" id="exportTextarea" readonly>' + escHtml(text) + '</textarea>';
+  }
+
+  const pBar = $('#presetButtons');
+  PRESETS.forEach((p, idx) => {
+    const b = document.createElement('button');
+    b.className = 'btn sm';
+    b.textContent = p.name;
+    b.dataset.preset = String(idx);
+    b.addEventListener('click', () => loadPreset(idx));
+    pBar.appendChild(b);
+  });
+
+  const pSel = $('#pityRarity');
+  RARITIES.forEach(r => {
+    const o = document.createElement('option');
+    o.value = r; o.textContent = r;
+    pSel.appendChild(o);
+  });
+
+  $$('#mainTabs .tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('#mainTabs .tab').forEach(b => b.classList.remove('active'));
+      $$('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      $('#view-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'sim') {
+        if (!state.lastReport) runSimulation();
+        else { drawItemChart(state.lastReport); drawRarityChart(state.lastReport); drawPityChart(state.lastReport); }
+      }
+      if (btn.dataset.tab === 'export') renderExport();
+    });
+  });
+
+  $('#activeTableSelect').addEventListener('change', e => {
+    state.activeTableKey = e.target.value;
+    renderStudio();
+  });
+
+  if (!IS_LITE) {
+    $('#btnAddSubTable').addEventListener('click', () => {
+      const n = Object.keys(state.subTables).length + 1;
+      const id = 'sub_table_' + n;
+      state.subTables[id] = {
+        tableId: id, displayName: 'New Sub-Table ' + n,
+        description: '', defaultRolls: 1, noDuplicates: false,
+        pityRule: { enabled: false, targetRarity: 'Rare', softPityStart: 0, softPityWeightStepPerRoll: 0, hardPityCap: 0, resetOnHit: true },
+        entries: [{ itemId: 'sub_item_01', displayName: 'Sub Item 1', rarity: 'Uncommon', weight: 10, minQuantity: 1, maxQuantity: 1, guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '', subTableId: '', isSubTable: false, enabled: true }]
+      };
+      state.activeTableKey = id;
+      renderStudio();
+      toast('Created sub-table ' + id);
+    });
+
+    $('#btnImportJson').addEventListener('click', () => $('#fileImportJson').click());
+    $('#fileImportJson').addEventListener('change', async ev => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (!parsed || !Array.isArray(parsed.entries)) throw new Error('Missing entries[]');
+        state.rootTable = parsed;
+        state.activeTableKey = '__root__';
+        renderStudio(); runSimulation(); renderExport();
+        toast('Imported ' + parsed.displayName);
+      } catch (err) {
+        toast('Import failed: ' + err.message);
+      }
+    });
+  }
+
+  $('#btnAddEntry').addEventListener('click', () => {
+    const tbl = getActiveTable();
+    const n = tbl.entries.length + 1;
+    tbl.entries.push({
+      itemId: 'item_' + String(n).padStart(2, '0'),
+      displayName: 'New Item ' + n,
+      rarity: 'Common', weight: 10, minQuantity: 1, maxQuantity: 1,
+      guaranteed: false, minLevel: 0, maxLevel: 0, requiredTag: '', excludedTag: '',
+      subTableId: '', isSubTable: false, enabled: true
+    });
+    renderStudio(); renderExport();
+  });
+
+  const bindField = (id, fn) => $(id).addEventListener('change', e => { fn(e.target); renderStudio(); renderExport(); });
+  bindField('#tblId', el => getActiveTable().tableId = el.value);
+  bindField('#tblName', el => getActiveTable().displayName = el.value);
+  bindField('#tblRolls', el => getActiveTable().defaultRolls = Math.max(1, Number(el.value) || 1));
+  bindField('#tblNoDup', el => getActiveTable().noDuplicates = el.checked);
+  bindField('#pityEnabled', el => getActiveTable().pityRule.enabled = el.checked);
+  bindField('#pityRarity', el => getActiveTable().pityRule.targetRarity = el.value);
+  bindField('#pitySoftStart', el => getActiveTable().pityRule.softPityStart = Math.max(0, Number(el.value) || 0));
+  bindField('#pitySoftStep', el => getActiveTable().pityRule.softPityWeightStepPerRoll = Math.max(0, Number(el.value) || 0));
+  bindField('#pityHardCap', el => getActiveTable().pityRule.hardPityCap = Math.max(0, Number(el.value) || 0));
+  bindField('#pityReset', el => getActiveTable().pityRule.resetOnHit = el.checked);
+
+  $$('.iter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const n = Number(btn.dataset.iter);
+      if (IS_LITE && n > 10000) {
+        toast('100,000-roll simulation is available in LootTable Pro ($7.99).');
+        return;
+      }
+      state.simIterations = n;
+      $$('.iter-btn').forEach(b => b.classList.toggle('active', b === btn));
+      runSimulation();
+    });
+  });
+
+  $('#btnRunSim').addEventListener('click', runSimulation);
+  $('#btnRoll1').addEventListener('click', () => doLiveRoll(1));
+  $('#btnRoll10').addEventListener('click', () => doLiveRoll(10));
+  $('#btnResetPity').addEventListener('click', () => { state.livePity = {}; updateLivePityBadge(); toast('Pity counter reset'); });
+
+  $$('#exportSubTabs .btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('#exportSubTabs .btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.exportTab = btn.dataset.exp;
+      renderExport();
+    });
+  });
+
+  $('#btnCopyExport').addEventListener('click', async () => {
+    const ta = $('#exportTextarea');
+    if (!ta) return;
+    try { await navigator.clipboard.writeText(ta.value); } catch { ta.select(); document.execCommand('copy'); }
+    toast('Copied to clipboard');
+  });
+
+  $('#btnDownloadExport').addEventListener('click', () => {
+    const kind = state.exportTab;
+    const ext = { json: 'json', csv: 'csv', csharp: 'cs', godot: 'tres' }[kind] || 'txt';
+    const blob = new Blob([buildExportText(kind)], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (state.rootTable.tableId || 'loottable') + '.' + ext;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    toast('Downloaded ' + a.download);
+  });
+
+  window.addEventListener('resize', () => {
+    if (state.lastReport && $('#view-sim').classList.contains('active')) {
+      drawItemChart(state.lastReport);
+      drawRarityChart(state.lastReport);
+      drawPityChart(state.lastReport);
+    }
+  });
+
+  window.LootTableStudio = { state, loadPreset, runSimulation, doLiveRoll, buildExportText };
+
+  loadPreset(0);
+  document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>
